@@ -5,181 +5,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NAHID NID SCANNER</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  width: 380px;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  padding: 15px;
-  margin: 0;
-  color: #1e293b;
-}
-
-.container {
-  background: white;
-  padding: 18px;
-  border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(0,0,0,.08);
-}
-
-h2 {
-  text-align: center;
-  color: #075985;
-  margin: 5px 0 8px;
-}
-
-.subtitle {
-  text-align: center;
-  color: #64748b;
-  font-size: 12px;
-  margin-bottom: 20px;
-}
-
-label {
-  display: block;
-  font-weight: bold;
-  font-size: 14px;
-  margin-top: 12px;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 11px;
-  margin-top: 7px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  font-size: 14px;
-  outline: none;
-}
-
-input:focus, textarea:focus {
-  border-color: #0284c7;
-}
-
-button {
-  width: 100%;
-  padding: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: #0284c7;
-  color: white;
-  margin-top: 9px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  opacity: .9;
-}
-
-.copy {
-  background: #16a34a;
-  margin-top: 5px;
-}
-
-.copyall {
-  background: #7c3aed;
-  margin-top: 18px;
-}
-
-#preview {
-  width: 100%;
-  max-height: 220px;
-  object-fit: contain;
-  margin-top: 10px;
-  border-radius: 8px;
-  display: none;
-  background: #f8fafc;
-}
-
-#status {
-  padding: 10px;
-  background: #e0f2fe;
-  color: #075985;
-  border-radius: 7px;
-  font-size: 13px;
-  white-space: pre-wrap;
-}
-
-.section {
-  border-top: 1px solid #e2e8f0;
-  margin-top: 18px;
-  padding-top: 10px;
-}
-
-.footer {
-  text-align: center;
-  font-size: 11px;
-  color: #94a3b8;
-  margin-top: 18px;
-}
+body{font-family:Arial,sans-serif;background:#f1f5f9;padding:15px;margin:0}
+.container{max-width:500px;margin:auto;background:white;padding:18px;border-radius:14px}
+h2{text-align:center;color:#075985}
+button{padding:12px;border:0;border-radius:8px;background:#0284c7;color:white;margin:5px 0;width:100%;font-size:16px}
+input,textarea{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 12px;border:1px solid #bbb;border-radius:7px;font-size:16px}
+label{font-weight:bold}
+#preview{width:100%;margin-top:10px;border-radius:8px;display:none}
+.copy{background:#16a34a}
+#status{padding:10px;background:#e0f2fe;border-radius:7px;white-space:pre-wrap}
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
 <h2>NAHID NID SCANNER</h2>
-<div class="subtitle">NID Image Text Scanner</div>
 
-<label>NID ছবির ফাইল নির্বাচন করুন</label>
-<input type="file" id="imageInput" accept="image/*">
+<label>জাতীয় পরিচয়পত্রের সামনের ছবি দিন</label>
+<input type="file" id="imageInput" accept="image/*" capture="environment">
 
-<img id="preview" alt="Selected image preview">
+<img id="preview">
 
-<button id="scanBtn">ছবি থেকে তথ্য বের করুন</button>
-
-<p id="status">প্রথমে একটি ছবি নির্বাচন করুন।</p>
-
-<div class="section">
+<button onclick="startOCR()">ছবি থেকে তথ্য বের করুন</button>
+<p id="status">ছবি নির্বাচন করুন।</p>
 
 <label>ব্যক্তির নাম</label>
-<input id="name" type="text">
-<button class="copy" data-copy="name">Copy Name</button>
+<input id="name">
+<button class="copy" onclick="copyField('name')">Copy Name</button>
 
 <label>বাবার নাম</label>
-<input id="father" type="text">
-<button class="copy" data-copy="father">Copy Father</button>
+<input id="father">
+<button class="copy" onclick="copyField('father')">Copy Father</button>
 
 <label>মায়ের নাম</label>
-<input id="mother" type="text">
-<button class="copy" data-copy="mother">Copy Mother</button>
+<input id="mother">
+<button class="copy" onclick="copyField('mother')">Copy Mother</button>
 
 <label>জন্ম তারিখ</label>
-<input id="dob" type="text">
-<button class="copy" data-copy="dob">Copy DOB</button>
+<input id="dob">
+<button class="copy" onclick="copyField('dob')">Copy DOB</button>
 
 <label>NID নম্বর</label>
-<input id="nid" type="text">
-<button class="copy" data-copy="nid">Copy NID</button>
+<input id="nid">
+<button class="copy" onclick="copyField('nid')">Copy NID</button>
 
-<button class="copyall" id="copyAllBtn">COPY ALL</button>
+<button onclick="copyAll()">COPY ALL</button>
 
-</div>
-
-<div class="section">
 <label>OCR থেকে পাওয়া সম্পূর্ণ লেখা</label>
-<textarea id="rawText" rows="7"
-placeholder="এখানে ছবির লেখা দেখা যাবে"></textarea>
-<button class="copy" id="copyRawBtn">Copy Full Text</button>
-</div>
-
-<div class="footer">
-NAHID NID SCANNER
-</div>
-
+<textarea id="rawText" rows="6" placeholder="এখানে ছবির লেখা দেখা যাবে"></textarea>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
 <script src="popup.js"></script>
-
 </body>
 </html>
