@@ -1,0 +1,12 @@
+
+{
+  "manifest_version": 3,
+  "name": "NID Scanner BD",
+  "version": "1.0",
+  "description": "Local NID card text scanner and copy tool",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "NID Scanner BD"
+  },
+  "permissions": ["storage"]
+}
