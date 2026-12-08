@@ -4,127 +4,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title> Nahid NID Scanner </title>
+<title>NAHID NID SCANNER</title>
+
 <style>
-* { box-sizing: border-box; }
-body {
-  width: 390px;
-  padding: 16px;
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f0f5f3;
-  color: #18352b;
+*{box-sizing:border-box}
+body{
+  width:380px;
+  padding:15px;
+  margin:0;
+  background:#eff6ff;
+  font-family:Arial,sans-serif;
+  color:#1e293b
 }
-h2 {
-  text-align: center;
-  color: #087b50;
-  margin: 5px;
+.container{
+  background:white;
+  padding:18px;
+  border-radius:15px;
+  box-shadow:0 4px 15px #0001
 }
-.sub {
-  text-align: center;
-  color: #718078;
-  font-size: 12px;
+h2{text-align:center;color:#075985}
+.subtitle{text-align:center;color:#64748b;font-size:12px}
+label{display:block;font-weight:bold;margin-top:13px;font-size:14px}
+input,textarea{
+  width:100%;padding:11px;margin-top:7px;
+  border:1px solid #cbd5e1;border-radius:8px
 }
-.upload {
-  margin-top: 18px;
-  padding: 22px 10px;
-  border: 2px dashed #159968;
-  border-radius: 12px;
-  text-align: center;
-  background: white;
+button{
+  width:100%;padding:12px;margin-top:9px;
+  border:0;border-radius:8px;color:white;
+  font-size:14px;font-weight:bold;cursor:pointer
 }
-button {
-  border: none;
-  padding: 10px 14px;
-  border-radius: 7px;
-  cursor: pointer;
-  background: #087b50;
-  color: white;
-  font-weight: bold;
+.camera{background:#0284c7}
+.gallery{background:#7c3aed}
+.scan{background:#ea580c}
+.copy{background:#16a34a}
+.copyall{background:#7c3aed}
+#preview{
+  width:100%;max-height:230px;object-fit:contain;
+  display:none;margin-top:12px;border-radius:8px;
+  background:#f1f5f9
 }
-.upload button { margin: 5px; }
-#preview {
-  display: none;
-  width: 100%;
-  max-height: 180px;
-  object-fit: contain;
-  margin-top: 12px;
-  border-radius: 8px;
+#status{
+  padding:10px;background:#e0f2fe;
+  color:#075985;border-radius:8px;
+  font-size:13px;white-space:pre-wrap
 }
-.field {
-  margin-top: 12px;
-}
-.field label {
-  display: block;
-  font-weight: bold;
-  font-size: 13px;
-  margin-bottom: 5px;
-}
-.copyrow {
-  display: flex;
-  gap: 7px;
-}
-.copyrow input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #d5e1db;
-  border-radius: 7px;
-}
-.copyrow button {
-  padding: 8px 12px;
-}
-.all {
-  width: 100%;
-  margin-top: 18px;
-  padding: 13px;
-  background: #075b3d;
-}
-#status {
-  text-align: center;
-  color: #087b50;
-  font-size: 12px;
-  margin-top: 10px;
-}
+.section{border-top:1px solid #e2e8f0;margin-top:16px;padding-top:10px}
+.footer{text-align:center;color:#94a3b8;font-size:11px;margin-top:15px}
 </style>
 </head>
+
 <body>
+<div class="container">
 
-<h2>🇧🇩 NID SCANNER BD</h2>
-<p class="sub">NID তথ্য ব্যবস্থাপনা</p>
+<h2>NAHID NID SCANNER</h2>
+<p class="subtitle">Camera & Gallery NID Scanner</p>
 
-<div class="upload">
-  <h3>📷 ছবি তুলুন অথবা Upload করুন</h3>
+<label>ছবি নির্বাচন করুন</label>
 
-  <button id="cameraBtn">Camera</button>
+<button class="camera" id="cameraBtn">📷 OPEN CAMERA</button>
 
-  <label>
-    <input type="file" id="photo"
-    accept="image/*" hidden>
-    <span style="display:inline-block;background:#087b50;color:white;padding:10px 14px;border-radius:7px;cursor:pointer">
-      Upload Image
-    </span>
-  </label>
+<input type="file" id="cameraInput"
+accept="image/*" capture="environment" hidden>
 
-  <video id="video" autoplay playsinline
-  style="display:none;width:100%;margin-top:10px"></video>
+<button class="gallery" id="galleryBtn">🖼 UPLOAD GALLERY</button>
 
-  <button id="captureBtn" style="display:none">
-    ছবি তুলুন
-  </button>
+<input type="file" id="galleryInput"
+accept="image/*" hidden>
 
-  <canvas id="canvas" style="display:none"></canvas>
-  <img id="preview" alt="Selected image">
+<img id="preview" alt="NID Preview">
+
+<button class="scan" id="scanBtn">🔍 SCAN NID INFORMATION</button>
+
+<p id="status">ক্যামেরা দিয়ে ছবি তুলুন অথবা Gallery থেকে ছবি নিন।</p>
+
+<div class="section">
+
+<label>ব্যক্তির নাম</label>
+<input id="name">
+<button class="copy" data-copy="name">COPY NAME</button>
+
+<label>বাবার নাম</label>
+<input id="father">
+<button class="copy" data-copy="father">COPY FATHER</button>
+
+<label>মায়ের নাম</label>
+<input id="mother">
+<button class="copy" data-copy="mother">COPY MOTHER</button>
+
+<label>জন্ম তারিখ</label>
+<input id="dob">
+<button class="copy" data-copy="dob">COPY DOB</button>
+
+<label>NID নম্বর</label>
+<input id="nid">
+<button class="copy" data-copy="nid">COPY NID</button>
+
+<button class="copyall" id="copyAllBtn">COPY ALL INFORMATION</button>
+
 </div>
 
-<div id="fields"></div>
+<div class="section">
+<label>সম্পূর্ণ OCR লেখা</label>
+<textarea id="rawText" rows="7"
+placeholder="OCR লেখা এখানে আসবে"></textarea>
+<button class="copy" id="copyRawBtn">COPY FULL TEXT</button>
+</div>
 
-<button class="all" id="copyAll">
-  📋 সব তথ্য একসঙ্গে Copy
-</button>
+<div class="footer">NAHID NID SCANNER</div>
 
-<p id="status">ছবি নির্বাচন করে তথ্য পূরণ করুন</p>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="popup.js"></script>
+
 </body>
 </html>
