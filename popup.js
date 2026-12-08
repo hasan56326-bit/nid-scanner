@@ -1,5 +1,8 @@
 
-const imageInput = document.getElementById("imageInput");
+const cameraBtn = document.getElementById("cameraBtn");
+const galleryBtn = document.getElementById("galleryBtn");
+const cameraInput = document.getElementById("cameraInput");
+const galleryInput = document.getElementById("galleryInput");
 const preview = document.getElementById("preview");
 const scanBtn = document.getElementById("scanBtn");
 const statusBox = document.getElementById("status");
@@ -14,30 +17,51 @@ const fields = {
 
 let selectedFile = null;
 
-// Image selection and preview
-imageInput.addEventListener("change", function () {
-  selectedFile = this.files[0];
+// Camera
+cameraBtn.addEventListener("click", () => {
+  cameraInput.click();
+});
 
-  if (!selectedFile) return;
+// Gallery
+galleryBtn.addEventListener("click", () => {
+  galleryInput.click();
+});
 
-  if (!selectedFile.type.startsWith("image/")) {
+// Image selection
+function handleImage(file) {
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
     statusBox.textContent = "সঠিক ছবি নির্বাচন করুন।";
     return;
   }
 
-  const imageURL = URL.createObjectURL(selectedFile);
+  selectedFile = file;
 
-  preview.src = imageURL;
+  const url = URL.createObjectURL(file);
+  preview.src = url;
   preview.style.display = "block";
 
-  statusBox.textContent = "ছবি নির্বাচন সফল হয়েছে।";
+  // Clear previous result
+  Object.values(fields).forEach(field => field.value = "");
+  document.getElementById("rawText").value = "";
+
+  statusBox.textContent = "ছবি সফলভাবে নেওয়া হয়েছে। এখন Scan করুন।";
+}
+
+cameraInput.addEventListener("change", function() {
+  handleImage(this.files[0]);
 });
 
-// OCR start
-scanBtn.addEventListener("click", async function () {
+galleryInput.addEventListener("change", function() {
+  handleImage(this.files[0]);
+});
+
+// OCR Scanner
+scanBtn.addEventListener("click", async () => {
 
   if (!selectedFile) {
-    statusBox.textContent = "আগে একটি ছবি নির্বাচন করুন।";
+    statusBox.textContent = "আগে Camera অথবা Gallery থেকে ছবি নিন।";
     return;
   }
 
@@ -47,9 +71,7 @@ scanBtn.addEventListener("click", async function () {
   }
 
   scanBtn.disabled = true;
-  scanBtn.textContent = "Scanning...";
-
-  statusBox.textContent = "ছবি থেকে লেখা পড়া হচ্ছে...";
+  scanBtn.textContent = "SCANNING...";
 
   try {
 
@@ -57,11 +79,10 @@ scanBtn.addEventListener("click", async function () {
       selectedFile,
       "eng+ben",
       {
-        logger: function (info) {
+        logger: info => {
           if (info.status === "recognizing text") {
             statusBox.textContent =
-              "Scanning: " +
-              Math.round(info.progress * 100) + "%";
+              "Scanning: " + Math.round(info.progress * 100) + "%";
           }
         }
       }
@@ -74,38 +95,34 @@ scanBtn.addEventListener("click", async function () {
     extractInformation(text);
 
     statusBox.textContent =
-      "OCR সম্পন্ন হয়েছে। তথ্যগুলো যাচাই করুন।";
+      "Scan সম্পন্ন হয়েছে। সব তথ্য মূল ছবির সঙ্গে মিলিয়ে যাচাই করুন।";
 
   } catch (error) {
 
     console.error(error);
-
-    statusBox.textContent =
-      "OCR Error: " + error.message;
+    statusBox.textContent = "OCR Error: " + error.message;
 
   } finally {
 
     scanBtn.disabled = false;
-    scanBtn.textContent = "ছবি থেকে তথ্য বের করুন";
+    scanBtn.textContent = "🔍 SCAN NID INFORMATION";
 
   }
-
 });
 
-// Extract information
+// Information extraction
 function extractInformation(text) {
 
-  const lines = text
-    .split(/\r?\n/)
-    .map(line => line.trim())
+  const lines = text.split(/\r?\n/)
+    .map(x => x.trim())
     .filter(Boolean);
 
   const patterns = {
     name: /(?:নাম|Name)\s*[:：]?\s*(.+)/i,
     father: /(?:পিতা|বাবার নাম|Father'?s?\s*Name)\s*[:：]?\s*(.+)/i,
-    mother: /(?:মাতা|মায়ের নাম|Mother'?s?\s*Name)\s*[:：]?\s*(.+)/i,
+    mother: /(?:মাতা|মায়ের নাম|মায়ের নাম|Mother'?s?\s*Name)\s*[:：]?\s*(.+)/i,
     dob: /(?:জন্ম তারিখ|Date of Birth|Birth Date|DOB)\s*[:：]?\s*(.+)/i,
-    nid: /(?:জাতীয় পরিচয়পত্র নম্বর|NID No\.?|NID Number|ID No\.?)\s*[:：]?\s*([0-9০-৯ -]+)/i
+    nid: /(?:NID No\.?|NID Number|ID No\.?|জাতীয় পরিচয়পত্র নম্বর)\s*[:：]?\s*([0-9০-৯ -]+)/i
   };
 
   for (const line of lines) {
@@ -114,51 +131,33 @@ function extractInformation(text) {
 
       const match = line.match(regex);
 
-      if (match && match[1]) {
-
-        const value = match[1]
-          .trim()
-          .replace(/\s+/g, " ");
-
-        if (!fields[key].value) {
-          fields[key].value = value;
-        }
-
+      if (match && match[1] && !fields[key].value) {
+        fields[key].value = match[1].trim();
       }
 
     }
-
   }
 
   // DOB fallback
   if (!fields.dob.value) {
-
-    const dobMatch = text.match(
+    const match = text.match(
       /\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}\b/
     );
 
-    if (dobMatch) {
-      fields.dob.value = dobMatch[0];
-    }
-
+    if (match) fields.dob.value = match[0];
   }
 
-  // NID fallback: only a possible candidate
+  // NID fallback
   if (!fields.nid.value) {
-
-    const nidMatch = text.match(
+    const match = text.match(
       /(?:^|\D)(\d{10}|\d{13}|\d{17})(?!\d)/
     );
 
-    if (nidMatch) {
-      fields.nid.value = nidMatch[1];
-    }
-
+    if (match) fields.nid.value = match[1];
   }
-
 }
 
-// Copy one field
+// Copy helper
 async function copyText(value) {
 
   if (!value.trim()) {
@@ -168,47 +167,34 @@ async function copyText(value) {
 
   try {
     await navigator.clipboard.writeText(value);
-    statusBox.textContent = "Copy সফল হয়েছে!";
+    statusBox.textContent = "Copy Successful!";
   } catch (error) {
     statusBox.textContent = "Copy করা যায়নি।";
   }
-
 }
 
+// Individual copy
 document.querySelectorAll("[data-copy]").forEach(button => {
-
-  button.addEventListener("click", function () {
-
-    const id = this.dataset.copy;
-
+  button.addEventListener("click", () => {
+    const id = button.dataset.copy;
     copyText(fields[id].value);
-
   });
-
 });
 
-// Copy all fields
-document.getElementById("copyAllBtn")
-  .addEventListener("click", function () {
+// Copy all
+document.getElementById("copyAllBtn").addEventListener("click", () => {
 
-    const allText =
-      "Name: " + fields.name.value + "\n" +
-      "Father: " + fields.father.value + "\n" +
-      "Mother: " + fields.mother.value + "\n" +
-      "DOB: " + fields.dob.value + "\n" +
-      "NID: " + fields.nid.value;
+  const allText =
+    "Name: " + fields.name.value + "\n" +
+    "Father: " + fields.father.value + "\n" +
+    "Mother: " + fields.mother.value + "\n" +
+    "DOB: " + fields.dob.value + "\n" +
+    "NID: " + fields.nid.value;
 
-    copyText(allText);
+  copyText(allText);
+});
 
-  });
-
-// Copy complete OCR text
-document.getElementById("copyRawBtn")
-  .addEventListener("click", function () {
-
-    const rawText =
-      document.getElementById("rawText").value;
-
-    copyText(rawText);
-
-  });
+// Copy OCR text
+document.getElementById("copyRawBtn").addEventListener("click", () => {
+  copyText(document.getElementById("rawText").value);
+});
