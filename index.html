@@ -4,127 +4,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NID Scanner BD</title>
+<title>NAHID NID SCANNER</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  width: 390px;
-  padding: 16px;
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f0f5f3;
-  color: #18352b;
-}
-h2 {
-  text-align: center;
-  color: #087b50;
-  margin: 5px;
-}
-.sub {
-  text-align: center;
-  color: #718078;
-  font-size: 12px;
-}
-.upload {
-  margin-top: 18px;
-  padding: 22px 10px;
-  border: 2px dashed #159968;
-  border-radius: 12px;
-  text-align: center;
-  background: white;
-}
-button {
-  border: none;
-  padding: 10px 14px;
-  border-radius: 7px;
-  cursor: pointer;
-  background: #087b50;
-  color: white;
-  font-weight: bold;
-}
-.upload button { margin: 5px; }
-#preview {
-  display: none;
-  width: 100%;
-  max-height: 180px;
-  object-fit: contain;
-  margin-top: 12px;
-  border-radius: 8px;
-}
-.field {
-  margin-top: 12px;
-}
-.field label {
-  display: block;
-  font-weight: bold;
-  font-size: 13px;
-  margin-bottom: 5px;
-}
-.copyrow {
-  display: flex;
-  gap: 7px;
-}
-.copyrow input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #d5e1db;
-  border-radius: 7px;
-}
-.copyrow button {
-  padding: 8px 12px;
-}
-.all {
-  width: 100%;
-  margin-top: 18px;
-  padding: 13px;
-  background: #075b3d;
-}
-#status {
-  text-align: center;
-  color: #087b50;
-  font-size: 12px;
-  margin-top: 10px;
-}
+body{font-family:Arial,sans-serif;background:#f1f5f9;padding:15px;margin:0}
+.container{max-width:500px;margin:auto;background:white;padding:18px;border-radius:14px}
+h2{text-align:center;color:#075985}
+button{padding:12px;border:0;border-radius:8px;background:#0284c7;color:white;margin:5px 0;width:100%;font-size:16px}
+input,textarea{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 12px;border:1px solid #bbb;border-radius:7px;font-size:16px}
+label{font-weight:bold}
+#preview{width:100%;margin-top:10px;border-radius:8px;display:none}
+.copy{background:#16a34a}
+#status{padding:10px;background:#e0f2fe;border-radius:7px;white-space:pre-wrap}
 </style>
 </head>
 <body>
+<div class="container">
+<h2>NAHID NID SCANNER</h2>
 
-<h2>🇧🇩 NID SCANNER BD</h2>
-<p class="sub">NID তথ্য ব্যবস্থাপনা</p>
+<label>জাতীয় পরিচয়পত্রের সামনের ছবি দিন</label>
+<input type="file" id="imageInput" accept="image/*" capture="environment">
 
-<div class="upload">
-  <h3>📷 ছবি তুলুন অথবা Upload করুন</h3>
+<img id="preview">
 
-  <button id="cameraBtn">Camera</button>
+<button onclick="startOCR()">ছবি থেকে তথ্য বের করুন</button>
+<p id="status">ছবি নির্বাচন করুন।</p>
 
-  <label>
-    <input type="file" id="photo"
-    accept="image/*" hidden>
-    <span style="display:inline-block;background:#087b50;color:white;padding:10px 14px;border-radius:7px;cursor:pointer">
-      Upload Image
-    </span>
-  </label>
+<label>ব্যক্তির নাম</label>
+<input id="name">
+<button class="copy" onclick="copyField('name')">Copy Name</button>
 
-  <video id="video" autoplay playsinline
-  style="display:none;width:100%;margin-top:10px"></video>
+<label>বাবার নাম</label>
+<input id="father">
+<button class="copy" onclick="copyField('father')">Copy Father</button>
 
-  <button id="captureBtn" style="display:none">
-    ছবি তুলুন
-  </button>
+<label>মায়ের নাম</label>
+<input id="mother">
+<button class="copy" onclick="copyField('mother')">Copy Mother</button>
 
-  <canvas id="canvas" style="display:none"></canvas>
-  <img id="preview" alt="Selected image">
+<label>জন্ম তারিখ</label>
+<input id="dob">
+<button class="copy" onclick="copyField('dob')">Copy DOB</button>
+
+<label>NID নম্বর</label>
+<input id="nid">
+<button class="copy" onclick="copyField('nid')">Copy NID</button>
+
+<button onclick="copyAll()">COPY ALL</button>
+
+<label>OCR থেকে পাওয়া সম্পূর্ণ লেখা</label>
+<textarea id="rawText" rows="6" placeholder="এখানে ছবির লেখা দেখা যাবে"></textarea>
 </div>
 
-<div id="fields"></div>
-
-<button class="all" id="copyAll">
-  📋 সব তথ্য একসঙ্গে Copy
-</button>
-
-<p id="status">ছবি নির্বাচন করে তথ্য পূরণ করুন</p>
-
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>
