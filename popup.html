@@ -6,41 +6,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NID Scanner BD</title>
 <style>
+* { box-sizing: border-box; }
 body {
-  width: 360px;
-  padding: 15px;
+  width: 390px;
+  padding: 16px;
+  margin: 0;
   font-family: Arial, sans-serif;
-  background: #f3f6f9;
+  background: #f0f5f3;
+  color: #18352b;
 }
-h2 { text-align: center; color: #087b50; }
-.field {
+h2 {
+  text-align: center;
+  color: #087b50;
+  margin: 5px;
+}
+.sub {
+  text-align: center;
+  color: #718078;
+  font-size: 12px;
+}
+.upload {
+  margin-top: 18px;
+  padding: 22px 10px;
+  border: 2px dashed #159968;
+  border-radius: 12px;
+  text-align: center;
   background: white;
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: 8px;
-}
-input {
-  width: 65%;
-  padding: 8px;
-  box-sizing: border-box;
 }
 button {
-  padding: 8px;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 7px;
+  cursor: pointer;
   background: #087b50;
   color: white;
-  border: 0;
-  border-radius: 5px;
-  cursor: pointer;
+  font-weight: bold;
+}
+.upload button { margin: 5px; }
+#preview {
+  display: none;
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  margin-top: 12px;
+  border-radius: 8px;
+}
+.field {
+  margin-top: 12px;
+}
+.field label {
+  display: block;
+  font-weight: bold;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.copyrow {
+  display: flex;
+  gap: 7px;
+}
+.copyrow input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d5e1db;
+  border-radius: 7px;
+}
+.copyrow button {
+  padding: 8px 12px;
+}
+.all {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px;
+  background: #075b3d;
+}
+#status {
+  text-align: center;
+  color: #087b50;
+  font-size: 12px;
+  margin-top: 10px;
 }
 </style>
 </head>
 <body>
-<h2>🇧🇩 NID Scanner BD</h2>
 
-<p>কার্ডের ছবি নির্বাচন করুন:</p>
-<input type="file" id="photo" accept="image/*">
+<h2>🇧🇩 NID SCANNER BD</h2>
+<p class="sub">NID তথ্য ব্যবস্থাপনা</p>
+
+<div class="upload">
+  <h3>📷 ছবি তুলুন অথবা Upload করুন</h3>
+
+  <button id="cameraBtn">Camera</button>
+
+  <label>
+    <input type="file" id="photo"
+    accept="image/*" hidden>
+    <span style="display:inline-block;background:#087b50;color:white;padding:10px 14px;border-radius:7px;cursor:pointer">
+      Upload Image
+    </span>
+  </label>
+
+  <video id="video" autoplay playsinline
+  style="display:none;width:100%;margin-top:10px"></video>
+
+  <button id="captureBtn" style="display:none">
+    ছবি তুলুন
+  </button>
+
+  <canvas id="canvas" style="display:none"></canvas>
+  <img id="preview" alt="Selected image">
+</div>
 
 <div id="fields"></div>
+
+<button class="all" id="copyAll">
+  📋 সব তথ্য একসঙ্গে Copy
+</button>
+
+<p id="status">ছবি নির্বাচন করে তথ্য পূরণ করুন</p>
 
 <script src="popup.js"></script>
 </body>
