@@ -1,12 +1,13 @@
 
 {
   "manifest_version": 3,
-  "name": " Nahid NID Scanner ",
-  "version": "1.0",
-  "description": "Local NID card text scanner and copy tool",
+  "name": "NAHID NID SCANNER",
+  "version": "2.0",
+  "description": "Camera and Gallery OCR Scanner",
+  "permissions": [
+    "clipboardWrite"
+  ],
   "action": {
-    "default_popup": "popup.html",
-    "default_title": " Nahid NID Scanner "
-  },
-  "permissions": ["storage"]
+    "default_popup": "popup.html"
+  }
 }
