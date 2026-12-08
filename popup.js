@@ -1,116 +1,214 @@
 
-const fields = [
-  ["name", "ব্যক্তির নাম"],
-  ["father", "বাবার নাম"],
-  ["mother", "মায়ের নাম"],
-  ["birth", "জন্ম তারিখ"],
-  ["nid", "NID নম্বর"]
-];
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const scanBtn = document.getElementById("scanBtn");
+const statusBox = document.getElementById("status");
 
-const container = document.getElementById("fields");
+const fields = {
+  name: document.getElementById("name"),
+  father: document.getElementById("father"),
+  mother: document.getElementById("mother"),
+  dob: document.getElementById("dob"),
+  nid: document.getElementById("nid")
+};
 
-fields.forEach(([id, label]) => {
-  const div = document.createElement("div");
-  div.className = "field";
+let selectedFile = null;
 
-  const title = document.createElement("label");
-  title.textContent = label;
+// Image selection and preview
+imageInput.addEventListener("change", function () {
+  selectedFile = this.files[0];
 
-  const row = document.createElement("div");
-  row.className = "copyrow";
+  if (!selectedFile) return;
 
-  const input = document.createElement("input");
-  input.id = id;
-  input.placeholder = label;
-
-  const btn = document.createElement("button");
-  btn.textContent = "Copy";
-
-  btn.addEventListener("click", async () => {
-    if (!input.value.trim()) {
-      document.getElementById("status").textContent =
-        "আগে তথ্য লিখুন";
-      return;
-    }
-
-    await navigator.clipboard.writeText(input.value.trim());
-    btn.textContent = "Copied";
-    setTimeout(() => btn.textContent = "Copy", 1200);
-  });
-
-  row.append(input, btn);
-  div.append(title, row);
-  container.append(div);
-});
-
-document.getElementById("copyAll").addEventListener("click", async () => {
-  const result = fields.map(([id, label]) => {
-    return label + ": " + document.getElementById(id).value;
-  }).join("\n");
-
-  if (!fields.some(([id]) =>
-    document.getElementById(id).value.trim())) {
-    document.getElementById("status").textContent =
-      "কপি করার মতো তথ্য নেই";
+  if (!selectedFile.type.startsWith("image/")) {
+    statusBox.textContent = "সঠিক ছবি নির্বাচন করুন।";
     return;
   }
 
-  await navigator.clipboard.writeText(result);
-  document.getElementById("status").textContent =
-    "সব তথ্য Copy হয়েছে!";
-});
+  const imageURL = URL.createObjectURL(selectedFile);
 
-const photo = document.getElementById("photo");
-const preview = document.getElementById("preview");
-
-function showImage(file) {
-  if (!file || !file.type.startsWith("image/")) return;
-
-  preview.src = URL.createObjectURL(file);
+  preview.src = imageURL;
   preview.style.display = "block";
 
-  document.getElementById("status").textContent =
-    "ছবি নির্বাচন হয়েছে। OCR যুক্ত করা বাকি।";
+  statusBox.textContent = "ছবি নির্বাচন সফল হয়েছে।";
+});
+
+// OCR start
+scanBtn.addEventListener("click", async function () {
+
+  if (!selectedFile) {
+    statusBox.textContent = "আগে একটি ছবি নির্বাচন করুন।";
+    return;
+  }
+
+  if (!window.Tesseract) {
+    statusBox.textContent = "OCR Library পাওয়া যায়নি।";
+    return;
+  }
+
+  scanBtn.disabled = true;
+  scanBtn.textContent = "Scanning...";
+
+  statusBox.textContent = "ছবি থেকে লেখা পড়া হচ্ছে...";
+
+  try {
+
+    const result = await Tesseract.recognize(
+      selectedFile,
+      "eng+ben",
+      {
+        logger: function (info) {
+          if (info.status === "recognizing text") {
+            statusBox.textContent =
+              "Scanning: " +
+              Math.round(info.progress * 100) + "%";
+          }
+        }
+      }
+    );
+
+    const text = result.data.text;
+
+    document.getElementById("rawText").value = text;
+
+    extractInformation(text);
+
+    statusBox.textContent =
+      "OCR সম্পন্ন হয়েছে। তথ্যগুলো যাচাই করুন।";
+
+  } catch (error) {
+
+    console.error(error);
+
+    statusBox.textContent =
+      "OCR Error: " + error.message;
+
+  } finally {
+
+    scanBtn.disabled = false;
+    scanBtn.textContent = "ছবি থেকে তথ্য বের করুন";
+
+  }
+
+});
+
+// Extract information
+function extractInformation(text) {
+
+  const lines = text
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  const patterns = {
+    name: /(?:নাম|Name)\s*[:：]?\s*(.+)/i,
+    father: /(?:পিতা|বাবার নাম|Father'?s?\s*Name)\s*[:：]?\s*(.+)/i,
+    mother: /(?:মাতা|মায়ের নাম|Mother'?s?\s*Name)\s*[:：]?\s*(.+)/i,
+    dob: /(?:জন্ম তারিখ|Date of Birth|Birth Date|DOB)\s*[:：]?\s*(.+)/i,
+    nid: /(?:জাতীয় পরিচয়পত্র নম্বর|NID No\.?|NID Number|ID No\.?)\s*[:：]?\s*([0-9০-৯ -]+)/i
+  };
+
+  for (const line of lines) {
+
+    for (const [key, regex] of Object.entries(patterns)) {
+
+      const match = line.match(regex);
+
+      if (match && match[1]) {
+
+        const value = match[1]
+          .trim()
+          .replace(/\s+/g, " ");
+
+        if (!fields[key].value) {
+          fields[key].value = value;
+        }
+
+      }
+
+    }
+
+  }
+
+  // DOB fallback
+  if (!fields.dob.value) {
+
+    const dobMatch = text.match(
+      /\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}\b/
+    );
+
+    if (dobMatch) {
+      fields.dob.value = dobMatch[0];
+    }
+
+  }
+
+  // NID fallback: only a possible candidate
+  if (!fields.nid.value) {
+
+    const nidMatch = text.match(
+      /(?:^|\D)(\d{10}|\d{13}|\d{17})(?!\d)/
+    );
+
+    if (nidMatch) {
+      fields.nid.value = nidMatch[1];
+    }
+
+  }
+
 }
 
-photo.addEventListener("change", () => {
-  showImage(photo.files[0]);
-});
+// Copy one field
+async function copyText(value) {
 
-let stream;
-
-document.getElementById("cameraBtn").addEventListener("click", async () => {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" }
-    });
-
-    const video = document.getElementById("video");
-    video.srcObject = stream;
-    video.style.display = "block";
-    document.getElementById("captureBtn").style.display = "inline-block";
-
-    document.getElementById("status").textContent =
-      "ক্যামেরা চালু হয়েছে";
-  } catch (error) {
-    document.getElementById("status").textContent =
-      "ক্যামেরা চালু করা যায়নি। অনুমতি পরীক্ষা করুন।";
+  if (!value.trim()) {
+    statusBox.textContent = "কপি করার মতো তথ্য নেই।";
+    return;
   }
+
+  try {
+    await navigator.clipboard.writeText(value);
+    statusBox.textContent = "Copy সফল হয়েছে!";
+  } catch (error) {
+    statusBox.textContent = "Copy করা যায়নি।";
+  }
+
+}
+
+document.querySelectorAll("[data-copy]").forEach(button => {
+
+  button.addEventListener("click", function () {
+
+    const id = this.dataset.copy;
+
+    copyText(fields[id].value);
+
+  });
+
 });
 
-document.getElementById("captureBtn").addEventListener("click", () => {
-  const video = document.getElementById("video");
-  const canvas = document.getElementById("canvas");
+// Copy all fields
+document.getElementById("copyAllBtn")
+  .addEventListener("click", function () {
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
+    const allText =
+      "Name: " + fields.name.value + "\n" +
+      "Father: " + fields.father.value + "\n" +
+      "Mother: " + fields.mother.value + "\n" +
+      "DOB: " + fields.dob.value + "\n" +
+      "NID: " + fields.nid.value;
 
-  canvas.getContext("2d").drawImage(video, 0, 0);
+    copyText(allText);
 
-  canvas.toBlob(blob => {
-    showImage(blob);
-    if (stream) stream.getTracks().forEach(track => track.stop());
-    video.style.display = "none";
-    document.getElementById("captureBtn").style.display = "none";
-  }, "image/jpeg");
-});
+  });
+
+// Copy complete OCR text
+document.getElementById("copyRawBtn")
+  .addEventListener("click", function () {
+
+    const rawText =
+      document.getElementById("rawText").value;
+
+    copyText(rawText);
+
+  });
